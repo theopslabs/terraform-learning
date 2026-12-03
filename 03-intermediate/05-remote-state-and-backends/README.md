@@ -7,7 +7,7 @@
 - [What is a Backend?](#what-is-a-backend)
 - [Local vs Remote Backends](#local-vs-remote-backends)
 - [Backend Configuration](#backend-configuration)
-- [S3 Backend with DynamoDB Locking](#s3-backend-with-dynamodb-locking)
+- [S3 Backend with Native Locking](#s3-backend-with-native-locking)
 - [Partial Backend Configuration](#partial-backend-configuration)
 - [State Migration](#state-migration)
 - [Backend Best Practices](#backend-best-practices)
@@ -44,7 +44,7 @@ terraform {
     bucket         = "my-terraform-state-bucket"
     key            = "path/to/terraform.tfstate"
     region         = "us-east-1"
-    dynamodb_table = "terraform-state-lock"
+    use_lockfile   = true
     encrypt        = true
   }
 }
@@ -52,18 +52,30 @@ terraform {
 
 After changing backend configuration, run `terraform init` to migrate/reconfigure.
 
-## S3 Backend with DynamoDB Locking
+## S3 Backend with Native Locking
 
-**Amazon S3** is commonly used to store Terraform state files. **DynamoDB** provides state locking to prevent concurrent modifications.
+**Amazon S3** is commonly used to store Terraform state files. Since Terraform 1.10, the S3 backend can also **lock state by itself**: set `use_lockfile = true` and Terraform creates a small `<key>.tflock` object next to the state file while a run is in progress. S3 conditional writes guarantee that only one run can create that object, so a second `plan` or `apply` waits or fails with a lock error instead of corrupting state.
 
-### Required Resources:
-1. **S3 Bucket** - Store state file (with versioning enabled)
-2. **DynamoDB Table** - Lock state (with partition key `LockID` of type String)
+### Required Resources
 
-### DynamoDB Table Schema
-- **Table name**: e.g., `terraform-state-lock`
-- **Partition key**: `LockID` (String)
-- **Billing mode**: Pay per request or provisioned (Free Tier eligible with minimal usage)
+1. **S3 Bucket** - Stores the state file and the lock file (with versioning, encryption, and public access blocked)
+
+That's it: no second service to create, pay for, or grant permissions on.
+
+### How a Locked Run Works
+
+1. Terraform writes `dev/terraform.tfstate.tflock` (fails if it already exists)
+2. Terraform reads the state, plans, and applies
+3. Terraform writes the new `dev/terraform.tfstate`
+4. Terraform deletes the `.tflock` object
+
+If a run crashes between steps 1 and 4, the lock stays behind. Confirm no one else is running Terraform, then run `terraform force-unlock <LOCK_ID>` with the ID shown in the error.
+
+### Legacy: DynamoDB Locking
+
+Before Terraform 1.10, locking with S3 required a separate DynamoDB table (partition key `LockID`, type String) configured with `dynamodb_table = "..."`. You will still see this in many existing codebases and older tutorials. HashiCorp has deprecated the `dynamodb_table` argument, so new projects should use `use_lockfile`.
+
+To migrate an existing backend: add `use_lockfile = true` alongside `dynamodb_table` (Terraform then takes both locks), run `terraform init -reconfigure`, and once every pipeline uses the new config, remove `dynamodb_table` and delete the table.
 
 ## Partial Backend Configuration
 
@@ -75,7 +87,7 @@ Create `backend.hcl`:
 bucket         = "my-terraform-state-bucket"
 key            = "dev/terraform.tfstate"
 region         = "us-east-1"
-dynamodb_table = "terraform-state-lock"
+use_lockfile   = true
 encrypt        = true
 ```
 
@@ -97,7 +109,7 @@ terraform init \
   -backend-config="bucket=my-bucket" \
   -backend-config="key=prod/terraform.tfstate" \
   -backend-config="region=us-east-1" \
-  -backend-config="dynamodb_table=terraform-lock"
+  -backend-config="use_lockfile=true"
 ```
 
 ## State Migration
@@ -115,7 +127,7 @@ Terraform will ask: "Do you want to copy existing state to the new backend?" - A
 
 - **Enable S3 versioning** - Recover from accidental state corruption/deletion
 - **Enable S3 encryption** - Encrypt state at rest
-- **Enable DynamoDB locking** - Prevent concurrent operations
+- **Enable state locking** - Set `use_lockfile = true` to prevent concurrent operations
 - **Use separate state files per environment** - Different keys for dev/staging/prod
 - **Restrict S3 bucket access** - Use IAM policies with least privilege
 - **Enable S3 bucket logging** - Audit access
@@ -126,11 +138,11 @@ Terraform will ask: "Do you want to copy existing state to the new backend?" - A
 
 ## Hands-On: Setting Up Remote State
 
-> **Important:** This creates real AWS resources (S3 bucket, DynamoDB table). Both are Free Tier eligible but always destroy when done!
+> **Important:** This creates a real S3 bucket. Storage for a few small state files costs well under $0.10/day, but always destroy when done!
 
 ### Step 1: Create backend infrastructure first
 
-Create a separate configuration to create the S3 bucket and DynamoDB table for state.
+Create a separate configuration to create the S3 bucket for state.
 
 ```bash
 mkdir -p ~/terraform-learning/module3-backend-setup
@@ -143,7 +155,11 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.0"
     }
   }
 }
@@ -192,28 +208,8 @@ resource "aws_s3_bucket_public_access_block" "public_access_block" {
   restrict_public_buckets = true
 }
 
-resource "aws_dynamodb_table" "terraform_lock" {
-  name         = "terraform-state-lock"
-  billing_mode = "PAY_PER_REQUEST"
-  hash_key     = "LockID"
-  
-  attribute {
-    name = "LockID"
-    type = "S"
-  }
-  
-  tags = {
-    Name        = "Terraform State Lock Table"
-    Environment = "Management"
-  }
-}
-
 output "s3_bucket_name" {
   value = aws_s3_bucket.terraform_state.bucket
-}
-
-output "dynamodb_table_name" {
-  value = aws_dynamodb_table.terraform_lock.name
 }
 ```
 
@@ -231,7 +227,6 @@ Save the bucket name from the outputs.
 ### Step 3: Create a configuration using remote backend
 
 ```bash
-cd ~/terraform-learning/module3-backend-demo
 mkdir -p ~/terraform-learning/module3-backend-demo
 cd ~/terraform-learning/module3-backend-demo
 ```
@@ -242,7 +237,11 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.0"
     }
   }
   
@@ -250,7 +249,7 @@ terraform {
     bucket         = "terraform-state-bucket-REPLACE_WITH_YOUR_BUCKET_NAME"
     key            = "dev/terraform.tfstate"
     region         = "us-east-1"
-    dynamodb_table = "terraform-state-lock"
+    use_lockfile   = true
     encrypt        = true
   }
 }
@@ -293,7 +292,7 @@ terraform apply
 # Type yes
 ```
 
-Now your state is stored in S3! You can verify in the AWS Console.
+Now your state is stored in S3! You can verify in the AWS Console. While `apply` is waiting for you to type `yes`, look in the bucket: you will see `dev/terraform.tfstate.tflock`, the lock file. It disappears when the run finishes.
 
 ### Step 6: Clean up
 
@@ -312,13 +311,13 @@ rm -rf ~/terraform-learning/module3-backend-demo ~/terraform-learning/module3-ba
 rm -rf .terraform terraform.tfstate* .terraform.lock.hcl
 ```
 
-> **⚠️ Cost Warning:** S3 and DynamoDB are mostly Free Tier friendly, but always destroy! DynamoDB with PAY_PER_REQUEST has minimal costs.
+> **⚠️ Cost Warning:** A small state bucket costs almost nothing, but always destroy! If `terraform destroy` fails because the bucket is not empty, delete the object versions in the console first (versioning keeps old copies of the state).
 
 ## Summary
 
 - **Backends** define where Terraform stores state
 - **Remote backends** enable collaboration with locking and security
-- **S3 + DynamoDB** is a common AWS solution for remote state
+- **S3 with `use_lockfile = true`** is the standard AWS solution for remote state (DynamoDB locking is legacy)
 - **Enable versioning and encryption** on S3 for state safety
 - **State locking** prevents concurrent modifications
 - **Partial configuration** allows flexible backend setup

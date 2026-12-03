@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars and adjust as needed.
+service_name = "orders"
+environment  = "dev"
+replicas     = 1
+enable_tls   = false
+
+port_range = {
+  min = 8000
+  max = 8999
+}
+
+reserved_ports = [8080, 8443]

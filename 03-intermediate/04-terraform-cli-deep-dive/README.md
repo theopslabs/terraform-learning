@@ -195,7 +195,7 @@ terraform {
 required_providers {
 aws = {
 source = "hashicorp/aws"
-version = "~> 5.0"
+version = "~> 6.0"
 }
 }
 }
@@ -282,4 +282,4 @@ rm -rf .terraform terraform.tfstate* .terraform.lock.hcl
 
 ## Next Steps
 
-The final lesson of Module 3: [Remote State & Backends](../05-remote-state-and-backends/README.md) - learn how to store state remotely for team collaboration with S3 and DynamoDB locking.
+The final lesson of Module 3: [Remote State & Backends](../05-remote-state-and-backends/README.md) - learn how to store state remotely for team collaboration with S3 and native state locking.

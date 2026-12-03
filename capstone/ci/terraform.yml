@@ -1,0 +1,261 @@
+# Capstone CI/CD workflow.
+#
+# Copy this file to .github/workflows/capstone.yml in your own repository.
+# It will not run from capstone/ci/: GitHub only reads workflows from
+# .github/workflows/.
+#
+# Before the first run, create these in Settings:
+#   Variables: AWS_ROLE_ARN, AWS_REGION, TF_STATE_BUCKET, TF_STATE_KEY
+#   Environment: "capstone" with a required reviewer, so apply pauses
+#                for approval
+#
+# labs/m05-ci explains how to create the OIDC role and trust policy.
+#
+# What it does:
+#   Pull request -> fmt, validate, plan, and post the plan as a comment
+#   Merge to main -> re-plan, then wait for approval, then apply
+#
+# The plan is saved as an artifact and applied unchanged, so what a
+# reviewer approved is exactly what runs.
+name: Capstone
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "capstone/**"
+      - ".github/workflows/capstone.yml"
+  push:
+    branches: [main]
+    paths:
+      - "capstone/**"
+      - ".github/workflows/capstone.yml"
+  workflow_dispatch:
+  # Nightly drift detection. Remove this trigger if you tear the stack
+  # down between sessions, or the job will fail every night.
+  schedule:
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+# Never let two runs touch the same state at once. The S3 lock file would
+# stop them anyway, but failing here is clearer than a lock timeout.
+concurrency:
+  group: capstone-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TF_VERSION: 1.17.2
+  TF_WORKING_DIR: capstone/environments/dev
+  TF_IN_AUTOMATION: true
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gha-capstone-plan
+
+      # Checks the whole capstone, including the modules this root calls.
+      - name: Format
+        run: terraform fmt -check -recursive ../..
+
+      - name: Init
+        run: |
+          terraform init -input=false -no-color \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=${{ vars.TF_STATE_KEY }}" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="use_lockfile=true" \
+            -backend-config="encrypt=true"
+
+      - name: Validate
+        run: terraform validate -no-color
+
+      # Runs in its own directory, so it needs its own init. No backend
+      # and no credentials: the tests use mocked providers.
+      - name: Test modules
+        run: |
+          terraform init -backend=false -input=false -no-color
+          terraform test -no-color
+        working-directory: capstone/modules/network
+
+      - name: Plan
+        id: plan
+        continue-on-error: true
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      # A refactor should never destroy infrastructure. This fails the run
+      # if the plan deletes anything, which is the guard rail taught in
+      # Module 6, Lesson 2.
+      - name: Block unexpected destroys
+        if: steps.plan.outcome == 'success'
+        run: |
+          terraform show -json tfplan > plan.json
+          destroys=$(jq '[.resource_changes[]?
+            | select(.change.actions
+            | index("delete"))] | length' plan.json)
+          echo "Resources planned for destruction: $destroys"
+          if [ "$destroys" -gt 0 ]; then
+            echo "::error::This plan destroys $destroys resource(s). Review it before merging."
+            jq -r '.resource_changes[]?
+              | select(.change.actions | index("delete"))
+              | "  - " + .address' plan.json
+            exit 1
+          fi
+
+      - name: Upload plan artifact
+        if: steps.plan.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan
+          path: ${{ env.TF_WORKING_DIR }}/tfplan
+          retention-days: 5
+          if-no-files-found: error
+
+      - name: Comment plan on pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          PLAN_STDOUT: ${{ steps.plan.outputs.stdout }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const outcome = '${{ steps.plan.outcome }}';
+            const body = `### Capstone Terraform Plan: ${outcome}
+
+            <details><summary>Show plan</summary>
+
+            \`\`\`terraform
+            ${process.env.PLAN_STDOUT || '(no output captured)'}
+            \`\`\`
+
+            </details>
+
+            *Pushed by @${{ github.actor }}. Plan artifacts may contain sensitive values.*`;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
+
+      - name: Fail if plan failed
+        if: steps.plan.outcome == 'failure'
+        run: exit 1
+
+  apply:
+    name: Apply
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: plan
+    runs-on: ubuntu-latest
+    # Required reviewers on this environment turn the apply into an
+    # approval gate. Without it, a merge applies straight to AWS.
+    environment: capstone
+    defaults:
+      run:
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gha-capstone-apply
+
+      - name: Init
+        run: |
+          terraform init -input=false -no-color \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=${{ vars.TF_STATE_KEY }}" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="use_lockfile=true" \
+            -backend-config="encrypt=true"
+
+      - name: Download plan artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan
+          path: ${{ env.TF_WORKING_DIR }}
+
+      - name: Apply saved plan
+        run: terraform apply -input=false -no-color tfplan
+
+      - name: Show outputs
+        run: terraform output -no-color
+
+  drift:
+    name: Drift detection
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gha-capstone-drift
+
+      - name: Init
+        run: |
+          terraform init -input=false -no-color \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=${{ vars.TF_STATE_KEY }}" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="use_lockfile=true" \
+            -backend-config="encrypt=true"
+
+      # Exit code 2 means drift: state no longer matches reality.
+      # Module 6, Lesson 4 explains how to respond.
+      - name: Refresh-only plan
+        id: drift
+        continue-on-error: true
+        run: terraform plan -refresh-only -detailed-exitcode -input=false -no-color
+
+      - name: Report drift
+        if: steps.drift.outcome == 'failure'
+        run: |
+          echo "::warning::Drift detected or plan failed. Review the run log."
+          exit 1

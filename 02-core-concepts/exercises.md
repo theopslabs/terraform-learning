@@ -39,7 +39,7 @@ Create a configuration that uses data sources:
 Create a multi-region configuration:
 
 **Requirements:**
-- Use `required_providers` with version constraints for AWS (`~> 5.0`)
+- Use `required_providers` with version constraints for AWS (`~> 6.0`)
 - Configure default provider in `us-east-1`
 - Configure aliased provider in `us-west-1`
 - Create an S3 bucket in each region using appropriate providers

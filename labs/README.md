@@ -34,6 +34,9 @@ These labs turn the lessons into runnable configurations. Each lab is a complete
 | [m05-terraform-test](./m05-terraform-test/) | 5 | Native `terraform test` with mocked providers | $0 |
 | [m05-secrets](./m05-secrets/) | 5 | Secrets Manager, SSM, write-only arguments | ≈ $0.40/secret/month |
 | [m05-ci](./m05-ci/) | 5 | GitHub Actions plan/apply with OIDC | $0 until apply |
+| [m06-custom-conditions](./m06-custom-conditions/) | 6 | Validation, preconditions, postconditions, `check` blocks | $0 |
+| [m06-refactor-at-scale](./m06-refactor-at-scale/) | 6 | `count` → `for_each`, moving into modules, `removed` blocks | $0 |
+| [m06-state-recovery](./m06-state-recovery/) | 6 | State backup, `state rm` recovery, drift detection | $0 |
 
 The [capstone](../capstone/) combines the paid building blocks into a full three-tier stack (~$3–5/day). Do not start it until you have completed the free labs.
 

@@ -47,7 +47,7 @@ Attach a least-privilege policy for the resources in `infra/` (S3 bucket creatio
 
 ## Part 2: Create the state bucket
 
-The pipeline needs remote state. Create a bucket with versioning, encryption, and public access blocked. You can reuse the pattern from [m03-remote-backend](../../m03-remote-backend/bootstrap/), or create one manually.
+The pipeline needs remote state. Create a bucket with versioning, encryption, and public access blocked. You can reuse the pattern from [m03-remote-backend](../m03-remote-backend/bootstrap/), or create one manually.
 
 ## Part 3: Configure GitHub variables
 

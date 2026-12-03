@@ -43,7 +43,7 @@ Here's a simplified example:
 ```json
 {
   "version": 4,
-  "terraform_version": "1.9.8",
+  "terraform_version": "1.17.2",
   "resources": [
     {
       "mode": "managed",
@@ -81,7 +81,7 @@ We'll cover remote backends in detail in Module 3.
 **State locking** prevents multiple users from running Terraform commands simultaneously, which could corrupt the state file.
 
 - **Local state**: No locking by default
-- **Remote state with locking**: Supported backends like S3 (with DynamoDB) or Terraform Cloud provide locking
+- **Remote state with locking**: Supported backends like S3 (with `use_lockfile = true`) or HCP Terraform provide locking
 - When locked, other operations will fail with a lock error until the first operation completes
 
 ## Terraform State Commands
@@ -128,7 +128,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
   }
 }

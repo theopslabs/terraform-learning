@@ -44,12 +44,12 @@ The `terraform` block with `required_providers` specifies which providers are ne
 
 ```hcl
 terraform {
-  required_version = ">= 1.0, < 2.0"
+  required_version = ">= 1.11.0, < 2.0.0"
   
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
     random = {
       source  = "hashicorp/random"
@@ -70,20 +70,23 @@ Version constraints prevent unexpected breaking changes when providers update.
 
 | Operator | Meaning | Example | Explanation |
 |----------|---------|---------|-------------|
-| `=` | Exact version | `= 5.0.0` | Must be exactly 5.0.0 |
-| `!=` | Exclude version | `!= 5.0.1` | Not 5.0.1 |
-| `>`, `<`, `>=`, `<=` | Comparison | `>= 5.0` | Greater or equal to 5.0 |
-| `~>` | Pessimistic constraint | `~> 5.0` | >= 5.0 and < 6.0 |
-| `~>` (minor) | Pessimistic constraint | `~> 5.30` | >= 5.30 and < 5.40 |
-| Multiple | Combine constraints | `>= 5.0, < 6.0` | Must satisfy both |
+| `=` | Exact version | `= 6.0.0` | Must be exactly 6.0.0 |
+| `!=` | Exclude version | `!= 6.0.1` | Not 6.0.1 |
+| `>`, `<`, `>=`, `<=` | Comparison | `>= 6.0` | Greater or equal to 6.0 |
+| `~>` | Pessimistic constraint | `~> 6.0` | >= 6.0 and < 7.0 |
+| `~>` (patch) | Pessimistic constraint | `~> 6.30.0` | >= 6.30.0 and < 6.31.0 |
+| Multiple | Combine constraints | `>= 6.0, < 7.0` | Must satisfy both |
+
+The `~>` operator lets only the **rightmost** number you write increase. `~> 6.30` still allows any 6.x from 6.30 up (it means `>= 6.30, < 7.0`). To stay on the 6.30 line you must write three parts: `~> 6.30.0`.
 
 ### Examples
 
 ```hcl
-version = "~> 5.0"      # Allows 5.1, 5.99 but not 6.0
-version = "~> 5.30.0"   # Allows 5.30.1, 5.30.9 but not 5.31.0
-version = ">= 5.0"      # Allows any 5.x or higher
-version = "= 5.30.0"    # Only 5.30.0
+version = "~> 6.0"      # Allows 6.1, 6.99 but not 7.0
+version = "~> 6.30"     # Allows 6.30, 6.75 but not 7.0
+version = "~> 6.30.0"   # Allows 6.30.1, 6.30.9 but not 6.31.0
+version = ">= 6.0"      # Allows any 6.x or higher, including future major versions
+version = "= 6.30.0"    # Only 6.30.0
 ```
 
 **Best Practice:** Use `~>` for providers to get bug fixes while avoiding breaking changes.
@@ -97,7 +100,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
   }
 }
@@ -122,7 +125,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
   }
 }
@@ -167,12 +170,12 @@ cd ~/terraform-learning/module2-providers-demo
 
 ```hcl
 terraform {
-  required_version = ">= 1.0, < 2.0"
+  required_version = ">= 1.11.0, < 2.0.0"
   
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
     random = {
       source  = "hashicorp/random"

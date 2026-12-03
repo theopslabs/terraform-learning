@@ -76,7 +76,7 @@ A quick reference of Terraform and AWS terms you'll encounter throughout this co
 ## T
 
 - **Taint** - Marking a resource for recreation on the next apply (deprecated in favor of `-replace`).
-- **Terraform Registry** - A repository of providers and modules (https://registry.terraform.io/).
+- **Terraform Registry** - A repository of providers and modules (<https://registry.terraform.io/>).
 - **Terraform Cloud/Enterprise** - HashiCorp's managed Terraform service.
 
 ## V

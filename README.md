@@ -34,7 +34,7 @@ Before starting this course, you should have:
 
 ## 🗂️ Course Structure
 
-This course is divided into 5 modules, progressing from beginner to professional level:
+This course is divided into 6 modules, progressing from beginner to advanced level:
 
 | Module | Title | Focus | Lessons |
 |--------|-------|-------|---------|
@@ -43,11 +43,12 @@ This course is divided into 5 modules, progressing from beginner to professional
 | [03](./03-intermediate/) | **Intermediate Concepts** | Modules, workspaces, functions, CLI deep dive, remote backends | 5 |
 | [04](./04-aws-deep-dive/) | **AWS-Specific Deep Dive** | VPC, EC2, S3, RDS, Load Balancing & Auto Scaling | 5 |
 | [05](./05-advanced/) | **Advanced & Professional** | Best practices, testing, CI/CD, secrets, multi-env architecture | 5 |
+| [06](./06-advanced-language-ops/) | **Advanced Language & Operations** | Custom conditions, refactoring at scale, state recovery, drift, ephemeral values, module design, performance | 7 |
 
-**Total:** 25 lessons with hands-on examples
+**Total:** 32 lessons with hands-on examples
 
 > 🧪 **Hands-on labs:** The [labs directory](./labs/README.md) contains runnable configurations for every module, plus a full three-tier [capstone project](./capstone/README.md). Labs are free by default; paid labs are clearly marked.
-
+>
 > 🖼️ **Visual learner?** Start with the [Visual Workflow Guide](./resources/visual-workflow-guide.md). It explains the core Terraform workflow diagram and shows how each module fits into the same loop.
 
 ## 🚀 How to Use This Course
@@ -58,6 +59,8 @@ This course is divided into 5 modules, progressing from beginner to professional
 4. **Do the exercises** - Each module has exercises to reinforce your learning
 5. **Destroy your resources** - Always run `terraform destroy` when done with examples
 6. **Experiment** - Change values, break things, fix them. That's how you learn!
+
+> 🧭 **Every module README uses the same 11-section structure:** overview and objectives, core concepts, Mermaid architecture diagrams, real-world scenarios, design trade-offs, technology comparisons, best practices and anti-patterns, hands-on examples, exercises, system design interview questions, and official references. See the [Module Template](./resources/module-template.md).
 
 ## 🛠️ Tools You'll Need
 

@@ -7,7 +7,7 @@ failures=0
 
 while IFS= read -r dir; do
   echo "==> $dir"
-  if ! (cd "$ROOT/$dir" && terraform init -backend=false -input=false >/dev/null && terraform validate); then
+  if ! (cd "$dir" && terraform init -backend=false -input=false >/dev/null && terraform validate); then
     failures=$((failures + 1))
   fi
 done < <(find "$ROOT/labs" "$ROOT/capstone" "$ROOT/solutions" "$ROOT/resources/lab-template" \

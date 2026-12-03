@@ -1,0 +1,43 @@
+# Copy to terraform.tfvars and adjust.
+#
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# terraform.tfvars is git-ignored. Nothing secret belongs here: the RDS
+# password is generated and stored by AWS Secrets Manager.
+
+aws_region   = "us-east-1"
+project_name = "capstone-dev"
+environment  = "dev"
+
+# Staged deployment.
+# Start with both false to apply the network only, then enable one at a time.
+enable_compute = true
+enable_data    = true
+
+# Network.
+# enable_nat_gateway = false removes the largest idle cost, but the
+# instances then cannot install their web server at boot.
+vpc_cidr           = "10.0.0.0/16"
+az_count           = 2
+enable_nat_gateway = true
+
+# Compute.
+# desired_capacity = 1 halves the instance cost while you are learning.
+instance_type    = "t3.micro"
+min_size         = 1
+max_size         = 3
+desired_capacity = 2
+
+# Data.
+db_name              = "appdb"
+db_instance_class    = "db.t3.micro"
+db_allocated_storage = 20
+db_multi_az          = false
+
+# Dev defaults that make teardown fast. Reverse both for production.
+db_deletion_protection = false
+db_skip_final_snapshot = true
+
+tags = {
+  Owner = "replace-with-your-name"
+}

@@ -1,0 +1,10 @@
+# Copy to backend.hcl and replace the bucket with the bootstrap output:
+#
+#   cd ../../bootstrap && terraform output backend_config
+#
+# backend.hcl is git-ignored because the bucket name is account specific.
+bucket       = "replace-with-state-bucket-name"
+key          = "capstone/dev/terraform.tfstate"
+region       = "us-east-1"
+use_lockfile = true
+encrypt      = true
