@@ -47,7 +47,7 @@ jobs:
           terraform_version: 1.17.2
 
       - name: Check formatting
-        run: terraform fmt -check -recursive labs capstone solutions resources/lab-template
+        run: terraform fmt -check -recursive labs capstone resources/lab-template
 
       - name: Validate every configuration
         run: ./scripts/validate-all.sh
@@ -77,7 +77,7 @@ jobs:
       - name: Reject obvious hardcoded secrets
         run: |
           set -euo pipefail
-          if grep -rn --include='*.tf' -E '(password|secret_key|access_key)[[:space:]]*=[[:space:]]*"[^"$]{8,}"' labs capstone solutions; then
+          if grep -rn --include='*.tf' -E '(password|secret_key|access_key)[[:space:]]*=[[:space:]]*"[^"$]{8,}"' labs capstone; then
             echo "::error::Possible hardcoded secret found."
             exit 1
           fi

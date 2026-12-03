@@ -89,7 +89,7 @@ jobs:
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v3
       with:
-        terraform_version: 1.9.8
+        terraform_version: 1.17.2
 
     - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v4

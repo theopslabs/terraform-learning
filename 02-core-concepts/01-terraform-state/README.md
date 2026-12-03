@@ -43,7 +43,7 @@ Here's a simplified example:
 ```json
 {
   "version": 4,
-  "terraform_version": "1.9.8",
+  "terraform_version": "1.17.2",
   "resources": [
     {
       "mode": "managed",
