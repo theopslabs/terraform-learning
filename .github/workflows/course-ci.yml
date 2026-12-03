@@ -30,6 +30,7 @@ jobs:
         with:
           globs: |
             README.md
+            0*/README.md
             labs/**/*.md
             capstone/**/*.md
             resources/**/*.md
