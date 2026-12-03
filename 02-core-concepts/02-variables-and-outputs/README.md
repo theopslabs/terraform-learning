@@ -156,14 +156,16 @@ There are multiple ways to pass variables to Terraform:
 
 | Method | Priority | Notes |
 |--------|----------|-------|
-| `-var` flag | Highest | `terraform apply -var="instance_type=t3.micro"` |
-| `-var-file` flag | High | `terraform apply -var-file="dev.tfvars"` |
-| `*.auto.tfvars` files | High | Automatically loaded |
+| `-var` and `-var-file` flags | Highest | `terraform apply -var="instance_type=t3.micro"` or `-var-file="dev.tfvars"`. When you use several, the **last one on the command line wins** |
+| `*.auto.tfvars` / `*.auto.tfvars.json` | High | Automatically loaded, in alphabetical order of filename |
+| `terraform.tfvars.json` | Medium | Automatically loaded |
 | `terraform.tfvars` | Medium | Automatically loaded if named `terraform.tfvars` |
 | Environment variables | Low | `TF_VAR_instance_type=t2.micro` |
 | Default values | Lowest | Used if no other value provided |
 
-**Priority order (highest to lowest):** CLI `-var` > `-var-file` > `*.auto.tfvars` > `terraform.tfvars` > env vars > defaults
+**Priority order (highest to lowest):** `-var` / `-var-file` (in command-line order, last wins) > `*.auto.tfvars` > `terraform.tfvars.json` > `terraform.tfvars` > `TF_VAR_` env vars > defaults
+
+For example, `terraform apply -var="instance_type=t3.large" -var-file="dev.tfvars"` uses the value from `dev.tfvars` if that file sets `instance_type`, because it comes later on the command line.
 
 ## tfvars Files
 
@@ -316,7 +318,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
   }
 }

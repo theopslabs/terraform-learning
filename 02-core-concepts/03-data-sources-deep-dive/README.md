@@ -112,7 +112,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
   }
 }
@@ -170,7 +170,7 @@ output "account_id" {
 }
 
 output "region" {
-  value       = data.aws_region.current.name
+  value       = data.aws_region.current.region
   description = "AWS Region"
 }
 

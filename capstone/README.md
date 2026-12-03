@@ -117,7 +117,7 @@ Check in the console:
 
 ## Step 5: Add CI
 
-Follow [labs/m05-ci](../../labs/m05-ci/) to create the OIDC role and state variables, then copy `ci/terraform.yml` into `.github/workflows/capstone.yml`. Update `TF_WORKING_DIR` to `capstone/environments/dev` and use the capstone state bucket.
+Follow [labs/m05-ci](../labs/m05-ci/) to create the OIDC role and state variables, then copy `ci/terraform.yml` into `.github/workflows/capstone.yml`. Update `TF_WORKING_DIR` to `capstone/environments/dev` and use the capstone state bucket.
 
 ## Step 6: Destroy
 

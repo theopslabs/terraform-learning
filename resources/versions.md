@@ -19,9 +19,13 @@ The course uses language and CLI features that were added over several releases:
 
 | Feature | Minimum Terraform |
 |---------|-------------------|
+| `check` blocks | 1.5 |
+| `import` blocks and `-generate-config-out` | 1.5 |
 | `terraform test` | 1.6 |
 | `mock_provider` in tests | 1.7 |
+| `removed` blocks, `for_each` in `import` blocks | 1.7 |
 | `override_resource` / `override_data` | 1.9 |
+| Variable validation that references other variables | 1.9 |
 | S3 native state locking (`use_lockfile`) | 1.10 |
 | Ephemeral resources | 1.10 |
 | Write-only arguments (`password_wo`) | 1.11 |

@@ -49,12 +49,13 @@ Quick reference for common Terraform commands, syntax, and patterns.
 ## Basic Syntax
 
 ### Provider
+
 ```hcl
 terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
   }
 }
@@ -65,6 +66,7 @@ provider "aws" {
 ```
 
 ### Resource
+
 ```hcl
 resource "aws_instance" "example" {
   ami           = "ami-12345678"
@@ -77,6 +79,7 @@ resource "aws_instance" "example" {
 ```
 
 ### Data Source
+
 ```hcl
 data "aws_ami" "latest" {
   most_recent = true
@@ -90,6 +93,7 @@ data "aws_ami" "latest" {
 ```
 
 ### Variable
+
 ```hcl
 variable "instance_type" {
   type        = string
@@ -99,6 +103,7 @@ variable "instance_type" {
 ```
 
 ### Output
+
 ```hcl
 output "instance_ip" {
   value       = aws_instance.example.public_ip
@@ -107,6 +112,7 @@ output "instance_ip" {
 ```
 
 ### Module
+
 ```hcl
 module "vpc" {
   source = "./modules/vpc"

@@ -213,13 +213,13 @@ data sources ──► actual cloud
 | [Workspaces](../03-intermediate/02-workspaces/README.md) | Multiple state files from one configuration |
 | [Functions and Expressions](../03-intermediate/03-functions-and-expressions/README.md) | Compute values before and during plan |
 | [CLI Deep Dive](../03-intermediate/04-terraform-cli-deep-dive/README.md) | Inspect the graph, import resources, repair state |
-| [Remote State and Backends](../03-intermediate/05-remote-state-and-backends/README.md) | Move the state box from your laptop to S3 with DynamoDB locking |
+| [Remote State and Backends](../03-intermediate/05-remote-state-and-backends/README.md) | Move the state box from your laptop to S3 with native locking |
 
 ```text
                  ┌────────────────────────────┐
                  │  Remote backend (S3)       │
                  │  terraform.tfstate         │
-                 │  + DynamoDB lock           │
+                 │  + .tflock lock file       │
                  └─────────────┬──────────────┘
                                │
    modules ──► reusable graph ─┼──► plan / apply

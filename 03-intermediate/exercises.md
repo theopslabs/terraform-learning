@@ -62,8 +62,8 @@ Practice advanced CLI commands:
 Set up remote state (if possible in your AWS account):
 
 **Requirements:**
-- Create S3 bucket and DynamoDB table for state
-- Configure S3 backend with DynamoDB locking
+- Create an S3 bucket for state (versioning, encryption, public access blocked)
+- Configure the S3 backend with native locking (`use_lockfile = true`)
 - Migrate local state to remote state
 - Verify state is in S3
 - Test state locking (optional - try running apply in two terminals)

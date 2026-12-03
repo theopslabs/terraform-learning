@@ -85,15 +85,15 @@ pip install checkov
 checkov -d .
 ```
 
-### tfsec
-**tfsec** is another security scanner for Terraform.
+### Trivy
+**Trivy** is a security scanner from Aqua Security. It absorbed **tfsec**, an older Terraform scanner you will still see in tutorials, so its `config` mode runs the same checks. Trivy also scans container images and dependencies, so many teams already have it in CI.
 
 ```bash
-# Install
-brew install tfsec
+# Install (see https://trivy.dev for other platforms)
+brew install trivy
 
-# Scan
-tfsec .
+# Scan Terraform files in the current directory
+trivy config .
 ```
 
 Both tools check for:
@@ -118,12 +118,13 @@ Always review `terraform plan` output carefully:
 | Strategy | When to Use | Tools |
 |----------|-------------|-------|
 | **Static Analysis** | Every commit | terraform fmt, validate, tflint |
-| **Security Scanning** | Every commit | checkov, tfsec |
+| **Security Scanning** | Every commit | checkov, trivy |
+| **Unit Testing** | Every pull request | `terraform test` with `mock_provider` (see [m05-terraform-test lab](../../labs/m05-terraform-test/README.md)) |
 | **Plan Review** | Pull requests | Manual review of plan output |
 | **Integration Testing** | Before merge to main | terratest, kitchen-terraform |
 | **End-to-End Testing** | In staging environment | Manual or automated tests |
 
-**Note:** Full integration testing is advanced. For this course, focus on static analysis and plan review.
+**Note:** Full integration testing is advanced. For this course, focus on static analysis, plan review, and `terraform test` with mocked providers, which runs without AWS credentials or cost.
 
 ## Tools Overview
 
@@ -133,7 +134,8 @@ Always review `terraform plan` output carefully:
 | **terraform fmt** | Formatting | Yes (built-in) |
 | **tflint** | Linting | Yes |
 | **checkov** | Security/compliance | Yes |
-| **tfsec** | Security scanning | Yes |
+| **trivy** | Security scanning (replaces tfsec) | Yes |
+| **terraform test** | Unit and integration tests in HCL | Yes (built-in, 1.6+) |
 | **terratest** | Integration testing (Go) | Yes |
 | **terraform-compliance** | BDD testing | Yes |
 

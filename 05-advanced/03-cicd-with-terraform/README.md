@@ -149,7 +149,7 @@ jobs:
 - **Require approvals** - For production environments
 - **Use environment variables** - Store configuration
 - **Lock Terraform version** - Use same version locally and in CI
-- **Run security scans** - Add checkov/tfsec steps
+- **Run security scans** - Add checkov or trivy steps
 - **Use workspaces or directories** - For multi-environment
 - **Implement cost estimation** - Use Infracost
 - **Keep workflows simple** - Start basic, iterate

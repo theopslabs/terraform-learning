@@ -62,7 +62,7 @@ resource "aws_instance" "instance1" { ... }
 ## State Management Best Practices
 
 - ✅ Use remote backend for team collaboration
-- ✅ Enable state locking (DynamoDB with S3)
+- ✅ Enable state locking (`use_lockfile = true` on the S3 backend)
 - ✅ Enable versioning on state bucket
 - ✅ Encrypt state at rest and in transit
 - ✅ Use separate state files per environment
@@ -81,7 +81,7 @@ resource "aws_instance" "instance1" { ... }
 - ✅ **Avoid 0.0.0.0/0** where possible - Restrict to specific IPs
 - ✅ **Use AWS STS/temporary credentials** when possible
 - ✅ **Rotate credentials regularly**
-- ✅ **Scan for security issues** - Use Checkov, tfsec
+- ✅ **Scan for security issues** - Use Checkov or Trivy
 
 ## DRY Principles
 

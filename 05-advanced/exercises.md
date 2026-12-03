@@ -21,7 +21,7 @@ Set up validation for a project:
 - Create a simple Terraform configuration
 - Run `terraform fmt` and `terraform validate`
 - Install and run `tflint`
-- Install and run `checkov` or `tfsec`
+- Install and run `checkov` or `trivy config .`
 - Fix any issues found
 - Document the findings
 
@@ -91,8 +91,8 @@ Build a complete production-ready infrastructure:
 - Always follow security best practices
 - Never stop learning!
 
-## Course Complete!
-You've finished all 5 modules. You now have the knowledge to:
+## Core Course Complete!
+You've finished the five core modules. You now have the knowledge to:
 - Build infrastructure as code with Terraform
 - Deploy to AWS confidently
 - Follow production best practices
@@ -100,3 +100,5 @@ You've finished all 5 modules. You now have the knowledge to:
 - Prepare for Terraform certifications
 
 **Congratulations on your achievement!**
+
+When you're ready, continue to [Module 6: Advanced Language & Operations](../06-advanced-language-ops/README.md).

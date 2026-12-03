@@ -69,9 +69,9 @@ terraform init
 ```
 Initializing the backend...
 Initializing provider plugins...
-- Finding hashicorp/aws versions matching "~> 5.0"...
-- Installing hashicorp/aws v5.x.x...
-- Installed hashicorp/aws v5.x.x
+- Finding hashicorp/aws versions matching "~> 6.0"...
+- Installing hashicorp/aws v6.x.x...
+- Installed hashicorp/aws v6.x.x
 
 Terraform has been successfully initialized!
 ```
@@ -216,7 +216,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
   }
 }

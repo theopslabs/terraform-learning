@@ -25,7 +25,7 @@ Create a Terraform configuration to provision an S3 bucket:
 - Use the AWS provider in `us-east-1`
 - Create an S3 bucket with a unique name
 - Add tags: `Project = "TerraformLearning"`, `Owner = "<your-name>"`
-- Use Terraform version constraint `>= 1.0, < 2.0` and AWS provider `~> 5.0`
+- Use Terraform version constraint `>= 1.11.0, < 2.0.0` and AWS provider `~> 6.0`
 
 **Steps:**
 1. Create a new directory: `exercise-3`
