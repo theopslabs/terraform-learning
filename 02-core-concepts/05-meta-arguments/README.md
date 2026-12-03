@@ -37,7 +37,7 @@ The meta-arguments we'll cover:
 resource "aws_instance" "example" {
   count         = 3
   ami           = "ami-12345678"
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
   
   tags = {
     Name = "Instance-${count.index}"
@@ -53,7 +53,7 @@ resource "aws_instance" "example" {
 resource "aws_instance" "example" {
   count         = var.create_instance ? 1 : 0
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
 }
 ```
 
@@ -122,7 +122,7 @@ By default, Terraform automatically determines dependencies based on references.
 ```hcl
 resource "aws_instance" "example" {
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
   
   depends_on = [aws_security_group.example, aws_s3_bucket.example]
   
@@ -151,7 +151,7 @@ Creates the replacement resource before destroying the old one. This prevents do
 ```hcl
 resource "aws_instance" "example" {
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
   
   lifecycle {
     create_before_destroy = true
@@ -182,7 +182,7 @@ Ignores changes to specific attributes. Useful when external systems modify reso
 ```hcl
 resource "aws_instance" "example" {
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
   
   tags = {
     Name = "Example"
@@ -270,7 +270,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 
   filter {
@@ -283,7 +283,7 @@ data "aws_ami" "amazon_linux" {
 resource "aws_instance" "count_example" {
   count         = var.instance_count
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
   
   tags = {
     Name        = "Instance-${count.index + 1}"

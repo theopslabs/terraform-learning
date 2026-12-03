@@ -59,12 +59,12 @@ Terraform supports several data types:
 
 | Type | Description | Example |
 |------|-------------|---------|
-| `string` | Text values | `"t2.micro"` |
+| `string` | Text values | `"t3.micro"` |
 | `number` | Numeric values | `2` or `1.5` |
 | `bool` | Boolean true/false | `true` |
 | `list(type)` | Ordered sequence of values | `["us-east-1a", "us-east-1b"]` |
-| `set(type)` | Unordered collection of unique values | `["t2.micro", "t3.micro"]` |
-| `map(type)` | Key-value pairs | `{"dev" = "t2.micro", "prod" = "t3.large"}` |
+| `set(type)` | Unordered collection of unique values | `["t3.micro", "t3.small"]` |
+| `map(type)` | Key-value pairs | `{"dev" = "t3.micro", "prod" = "t3.large"}` |
 | `object({...})` | Complex structure with named attributes | `object({name=string, port=number})` |
 | `tuple([...])` | Sequence of elements with specific types | `tuple([string, number, bool])` |
 | `any` | Accepts any type (use sparingly) | - |
@@ -74,7 +74,7 @@ Terraform supports several data types:
 ```hcl
 variable "instance_type" {
   type    = string
-  default = "t2.micro"
+  default = "t3.micro"
 }
 
 variable "availability_zones" {
@@ -97,7 +97,7 @@ variable "server_config" {
     monitoring    = bool
   })
   default = {
-    instance_type = "t2.micro"
+    instance_type = "t3.micro"
     count         = 1
     monitoring    = false
   }
@@ -131,11 +131,11 @@ You can add validation rules to ensure variables meet certain criteria:
 variable "instance_type" {
   type        = string
   description = "EC2 instance type"
-  default     = "t2.micro"
+  default     = "t3.micro"
   
   validation {
-    condition     = contains(["t2.micro", "t3.micro", "t2.small"], var.instance_type)
-    error_message = "Instance type must be t2.micro, t3.micro, or t2.small (Free Tier compatible)."
+    condition     = contains(["t3.micro", "t3.small", "t4g.micro"], var.instance_type)
+    error_message = "Instance type must be t3.micro, t3.small, or t4g.micro (Free Tier compatible)."
   }
 }
 
@@ -160,7 +160,7 @@ There are multiple ways to pass variables to Terraform:
 | `*.auto.tfvars` / `*.auto.tfvars.json` | High | Automatically loaded, in alphabetical order of filename |
 | `terraform.tfvars.json` | Medium | Automatically loaded |
 | `terraform.tfvars` | Medium | Automatically loaded if named `terraform.tfvars` |
-| Environment variables | Low | `TF_VAR_instance_type=t2.micro` |
+| Environment variables | Low | `TF_VAR_instance_type=t3.micro` |
 | Default values | Lowest | Used if no other value provided |
 
 **Priority order (highest to lowest):** `-var` / `-var-file` (in command-line order, last wins) > `*.auto.tfvars` > `terraform.tfvars.json` > `terraform.tfvars` > `TF_VAR_` env vars > defaults
@@ -174,7 +174,7 @@ For example, `terraform apply -var="instance_type=t3.large" -var-file="dev.tfvar
 ### terraform.tfvars
 ```hcl
 environment   = "dev"
-instance_type = "t2.micro"
+instance_type = "t3.micro"
 region        = "us-east-1"
 tags = {
   Owner   = "John Doe"
@@ -185,7 +185,7 @@ tags = {
 ### dev.tfvars
 ```hcl
 environment   = "dev"
-instance_type = "t2.micro"
+instance_type = "t3.micro"
 ```
 
 ### prod.tfvars
@@ -290,10 +290,10 @@ variable "environment" {
 variable "instance_type" {
   type        = string
   description = "EC2 instance type"
-  default     = "t2.micro"
+  default     = "t3.micro"
   
   validation {
-    condition     = contains(["t2.micro", "t3.micro", "t2.small"], var.instance_type)
+    condition     = contains(["t3.micro", "t3.small", "t4g.micro"], var.instance_type)
     error_message = "Instance type must be Free Tier compatible."
   }
 }
@@ -333,7 +333,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["amzn2-ami-hvm-*-x86_taget_x86_64-gp2"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 
   filter {
@@ -413,7 +413,7 @@ output "security_group_id" {
 
 ```hcl
 environment    = "dev"
-instance_type  = "t2.micro"
+instance_type  = "t3.micro"
 instance_name  = "MyLearningInstance"
 aws_region     = "us-east-1"
 # allowed_cidr = "YOUR_IP/32"  # More secure - uncomment and replace
@@ -447,7 +447,7 @@ terraform destroy
 rm -rf .terraform terraform.tfstate* .terraform.lock.hcl
 ```
 
-> **⚠️ Cost Warning:** EC2 t2.micro is Free Tier eligible. Security groups are free. Always destroy!
+> **⚠️ Cost Warning:** EC2 t3.micro is Free Tier eligible. Security groups are free. Always destroy!
 
 ## Best Practices
 

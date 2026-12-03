@@ -69,14 +69,14 @@ You specify the **exact commands and sequence** of steps to achieve the desired 
 ```hcl
 resource "aws_instance" "web" {
   ami           = "ami-12345678"
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
 }
 ```
 *You just say "I want this EC2 instance" - Terraform handles creation.*
 
 **Imperative (AWS CLI):**
 ```bash
-aws ec2 run-instances --image-id ami-12345678 --instance-type t2.micro
+aws ec2 run-instances --image-id ami-12345678 --instance-type t3.micro
 ```
 *You run a specific command to create it. If you run it again, you might create duplicates.*
 

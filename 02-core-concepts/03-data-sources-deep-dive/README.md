@@ -79,7 +79,7 @@ data "aws_ami" "ubuntu" {
   
   filter {
     name   = "name"
-    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+    values = ["ubuntu/images/hvm-ssd/ubuntu-noble-24.04-amd64-server-*"]
   }
   
   filter {
@@ -132,14 +132,14 @@ data "aws_availability_zones" "available" {
   state = "available"
 }
 
-# Get latest Amazon Linux 2 AMI
+# Get latest Amazon Linux 2023 AMI
 data "aws_ami" "amazon_linux" {
   most_recent = true
   owners      = ["amazon"]
 
   filter {
     name   = "name"
-    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 
   filter {
@@ -151,7 +151,7 @@ data "aws_ami" "amazon_linux" {
 # Create an EC2 instance using the data sources
 resource "aws_instance" "web" {
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
   
   tags = {
     Name        = "DataSource-Demo"
@@ -181,7 +181,7 @@ output "availability_zones" {
 
 output "ami_id" {
   value       = data.aws_ami.amazon_linux.id
-  description = "Latest Amazon Linux 2 AMI ID"
+  description = "Latest Amazon Linux 2023 AMI ID"
 }
 
 output "instance_id" {
@@ -214,7 +214,7 @@ terraform destroy
 rm -rf .terraform terraform.tfstate* .terraform.lock.hcl
 ```
 
-> **⚠️ Cost Warning:** EC2 t2.micro is Free Tier eligible. Always destroy!
+> **⚠️ Cost Warning:** EC2 t3.micro is Free Tier eligible. Always destroy!
 
 ## Best Practices
 

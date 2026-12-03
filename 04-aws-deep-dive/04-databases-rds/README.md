@@ -106,7 +106,7 @@ For a learning database, disable the final snapshot and deletion protection so `
 
 ## Cost Considerations
 
-> **⚠️ Cost Warning:** RDS is **not free forever**. `db.t3.micro` with 20 GB of gp2 storage is Free Tier eligible in many accounts for the first 12 months, but Free Tier terms vary by region and account age. Multi-AZ, extra storage, backups beyond the free allowance, and data transfer all cost money.
+> **⚠️ Cost Warning:** RDS is **not free forever**. `db.t3.micro` with 20 GB of gp3 storage is Free Tier eligible in many accounts for the first 12 months, but Free Tier terms vary by region and account age. Multi-AZ, extra storage, backups beyond the free allowance, and data transfer all cost money.
 
 - Creating an RDS instance takes **several minutes**; deletion also takes several minutes.
 - Destroy the database as soon as you finish the exercise.
@@ -225,7 +225,7 @@ resource "aws_db_instance" "main" {
   instance_class = "db.t3.micro"
 
   allocated_storage = 20
-  storage_type      = "gp2"
+  storage_type      = "gp3"
   storage_encrypted = true
 
   db_name  = "appdb"

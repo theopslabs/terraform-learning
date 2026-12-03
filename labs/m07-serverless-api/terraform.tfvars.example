@@ -1,0 +1,15 @@
+aws_region   = "eu-west-1"
+project_name = "tf-course-items"
+
+# Lambda shape. arm64 is ~20% cheaper per GB-second than x86_64.
+lambda_runtime      = "python3.13"
+lambda_architecture = "arm64"
+lambda_memory_size  = 256
+lambda_timeout      = 10
+
+# Never leave CloudWatch retention unset in real life.
+log_retention_days = 7
+log_level          = "INFO"
+
+# Items expire a day after they are written.
+item_ttl_seconds = 86400

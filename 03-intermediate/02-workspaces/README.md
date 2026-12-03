@@ -50,7 +50,7 @@ You can reference the current workspace using `terraform.workspace`. This is use
 ```hcl
 resource "aws_instance" "web" {
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = terraform.workspace == "prod" ? "t3.large" : "t2.micro"
+  instance_type = terraform.workspace == "prod" ? "t3.large" : "t3.micro"
   
   tags = {
     Name        = "web-${terraform.workspace}"
@@ -114,8 +114,8 @@ provider "aws" {
 # Map instance types per workspace
 locals {
   instance_type = {
-    dev     = "t2.micro"
-    staging = "t2.small"
+    dev     = "t3.micro"
+    staging = "t3.small"
     prod    = "t3.medium"
   }
   
@@ -133,7 +133,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 
   filter {
@@ -145,7 +145,7 @@ data "aws_ami" "amazon_linux" {
 resource "aws_instance" "web" {
   count         = lookup(local.instance_count, terraform.workspace, 1)
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = lookup(local.instance_type, terraform.workspace, "t2.micro")
+  instance_type = lookup(local.instance_type, terraform.workspace, "t3.micro")
   
   tags = {
     Name        = "web-${terraform.workspace}-${count.index + 1}"
@@ -182,7 +182,7 @@ output "instance_ids" {
 }
 
 output "instance_type" {
-  value       = lookup(local.instance_type, terraform.workspace, "t2.micro")
+  value       = lookup(local.instance_type, terraform.workspace, "t3.micro")
   description = "Instance type for current workspace"
 }
 
@@ -214,7 +214,7 @@ terraform workspace show
 # Apply in dev workspace
 terraform plan
 terraform apply
-# Type yes - will create 1 t2.micro instance
+# Type yes - will create 1 t3.micro instance
 ```
 
 ### Step 5: Switch to staging
@@ -223,7 +223,7 @@ terraform apply
 # Create and switch to staging
 terraform workspace new staging
 terraform apply
-# Type yes - will create 2 t2.small instances (different state!)
+# Type yes - will create 2 t3.small instances (different state!)
 ```
 
 ### Step 6: Switch to prod

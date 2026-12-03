@@ -111,7 +111,7 @@ By the end of this lesson, you will be able to:
 Conditional expressions use the ternary operator: `condition ? true_value : false_value`
 
 ```hcl
-instance_type = var.environment == "prod" ? "t3.large" : "t2.micro"
+instance_type = var.environment == "prod" ? "t3.large" : "t3.micro"
 
 count = var.enable_monitoring ? 1 : 0
 ```
@@ -225,7 +225,7 @@ locals {
   subnet_cidrs = [for i in range(length(var.availability_zones)) : cidrsubnet(var.cidr_block, 8, i + 1)]
   
   # Instance type based on environment
-  instance_type = var.environment == "prod" ? "t3.large" : "t2.micro"
+  instance_type = var.environment == "prod" ? "t3.large" : "t3.micro"
 }
 
 resource "random_id" "suffix" {
@@ -265,7 +265,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 
   filter {
@@ -344,7 +344,7 @@ terraform destroy
 rm -rf .terraform terraform.tfstate* .terraform.lock.hcl
 ```
 
-> **⚠️ Cost Warning:** EC2 instances and VPC resources. t2.micro is Free Tier eligible. NAT Gateways would cost money but we're not creating them. Always destroy!
+> **⚠️ Cost Warning:** EC2 instances and VPC resources. t3.micro is Free Tier eligible. NAT Gateways would cost money but we're not creating them. Always destroy!
 
 ## Best Practices
 

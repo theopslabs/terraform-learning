@@ -99,20 +99,25 @@ resource "aws_lb_listener" "web" {
 resource "aws_launch_template" "web" {
   name_prefix   = "web-lt-"
   image_id      = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
-  
+  instance_type = "t3.micro"
+
   vpc_security_group_ids = [aws_security_group.app.id]
-  
+
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
   user_data = base64encode(<<-EOF
               #!/bin/bash
-              yum update -y
-              yum install -y httpd
+              dnf update -y
+              dnf install -y httpd
               systemctl start httpd
               systemctl enable httpd
               echo "<h1>Instance: $(hostname -f)</h1>" > /var/www/html/index.html
               EOF
   )
-  
+
   tag_specifications {
     resource_type = "instance"
     tags = {
@@ -205,7 +210,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 
   filter {
@@ -301,14 +306,19 @@ resource "aws_lb_listener" "web" {
 resource "aws_launch_template" "web" {
   name_prefix   = "web-lt-"
   image_id      = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
-  
+  instance_type = "t3.micro"
+
   vpc_security_group_ids = [aws_security_group.app.id]
-  
+
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
   user_data = base64encode(<<-EOF
               #!/bin/bash
-              yum update -y
-              yum install -y httpd
+              dnf update -y
+              dnf install -y httpd
               systemctl start httpd
               systemctl enable httpd
               echo "<h1>Instance: $(hostname)</h1>" > /var/www/html/index.html

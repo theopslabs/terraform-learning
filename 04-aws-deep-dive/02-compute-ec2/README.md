@@ -21,13 +21,25 @@
 
 ## EC2 Instance Types
 
-| Type | Use Case | Free Tier |
+| Type | Use Case | Generation |
 |------|----------|-----------|
-| **t2.micro** | General purpose, low traffic | Yes (750 hours/month for 12 months) |
-| **t3.micro** | General purpose, burstable | Yes in some regions |
-| **t2.small** | Small apps | No (paid) |
+| **t3.micro** | General purpose, burstable, x86_64 | Current generation |
+| **t4g.micro** | General purpose, burstable, Arm (Graviton) | Current generation, often cheaper |
+| **t2.micro** | General purpose, low traffic | Previous generation |
+| **t3.small** | Small apps with more headroom | Current generation |
 
-**For this course, we use t2.micro which is Free Tier eligible.**
+**For this course, we use t3.micro.** It is the current generation (t2 is the previous one), and on classic Free Tier accounts it was Free Tier eligible for 750 hours/month for 12 months, same as t2.micro. Accounts created on or after 15 July 2025 instead get account-wide credits rather than per-service Free Tier hours — see [Supported Versions](../../resources/versions.md) and the "Important Notes About Costs" section of the [root README](../../README.md) for the current policy.
+
+By default, a `t3` instance runs in **unlimited** burst mode: once its CPU credits run out it can keep bursting and you are billed for the extra usage, instead of throttling the way `t2` does. For a learning lab, pin it to `standard` mode so a runaway process cannot produce a surprise charge:
+
+```hcl
+resource "aws_instance" "web" {
+  # ...
+  credit_specification {
+    cpu_credits = "standard"
+  }
+}
+```
 
 ## AMIs
 
@@ -40,7 +52,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 
   filter {
@@ -57,12 +69,12 @@ User data allows you to run scripts on instance launch.
 ```hcl
 resource "aws_instance" "web" {
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
   
   user_data = <<-EOF
               #!/bin/bash
-              yum update -y
-              yum install -y httpd
+              dnf update -y
+              dnf install -y httpd
               systemctl start httpd
               systemctl enable httpd
               echo "<h1>Hello from Terraform</h1>" > /var/www/html/index.html
@@ -95,14 +107,19 @@ Launch Templates define instance configuration and are used by Auto Scaling Grou
 resource "aws_launch_template" "web" {
   name_prefix   = "web-"
   image_id      = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
-  
+  instance_type = "t3.micro"
+
   vpc_security_group_ids = [aws_security_group.app.id]
-  
+
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
   user_data = base64encode(<<-EOF
               #!/bin/bash
-              yum update -y
-              yum install -y httpd
+              dnf update -y
+              dnf install -y httpd
               systemctl start httpd
               systemctl enable httpd
               echo "<h1>Hello from ASG</h1>" > /var/www/html/index.html
@@ -147,7 +164,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 
   filter {
@@ -197,19 +214,31 @@ resource "aws_security_group" "web" {
 
 resource "aws_instance" "web" {
   ami                    = data.aws_ami.amazon_linux.id
-  instance_type          = "t2.micro"
+  instance_type          = "t3.micro"
   subnet_id              = data.aws_subnets.default.ids[0]
   vpc_security_group_ids = [aws_security_group.web.id]
-  
+
+  # Require IMDSv2 (session-token based metadata requests). This closes off
+  # the SSRF-to-credential-theft path that IMDSv1 allows.
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
+  # Cap bursting so a runaway process cannot bill you for extra CPU credits.
+  credit_specification {
+    cpu_credits = "standard"
+  }
+
   user_data = <<-EOF
               #!/bin/bash
-              yum update -y
-              yum install -y httpd
+              dnf update -y
+              dnf install -y httpd
               systemctl start httpd
               systemctl enable httpd
               echo "<h1>Hello from Terraform EC2</h1>" > /var/www/html/index.html
               EOF
-  
+
   tags = {
     Name = "terraform-web-server"
   }
@@ -241,7 +270,7 @@ rm -rf .terraform terraform.tfstate* .terraform.lock.hcl
 - Use User Data for bootstrapping
 - Don't hardcode AMI IDs - use data sources
 - Use Security Groups properly
-- Consider IMDSv2 for metadata security
+- Require IMDSv2 with `metadata_options { http_tokens = "required" }` on every instance and launch template
 - Use SSM Session Manager instead of SSH keys when possible
 - Tag all resources
 

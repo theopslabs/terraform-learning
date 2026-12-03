@@ -1,0 +1,7 @@
+aws_region   = "us-east-1"
+project_name = "tf-course-cdn"
+price_class  = "PriceClass_100"
+
+tags = {
+  Owner = "learner"
+}

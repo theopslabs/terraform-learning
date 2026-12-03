@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars and set your own account ID:
+#   aws sts get-caller-identity --query Account --output text
+
+expected_account_id = "111122223333"
+
+# Single account: leave target_account_id empty.
+# Two accounts: set it to the workload account that owns the deploy role.
+target_account_id = ""
+
+name_prefix     = "m07-lab"
+region          = "us-east-1"
+allowed_regions = ["us-east-1"]
+
+# Agreed handshake value, not a credential. Change it to something of your own.
+external_id = "course-m07-handshake"
+
+# Optional: require aws:PrincipalOrgID in the trust policy.
+# organization_id = "o-abc1234567"
+
+# Set to true only on the second apply, once the deploy role exists.
+verify_target_account = false

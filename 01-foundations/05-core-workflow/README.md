@@ -231,7 +231,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 
   filter {
@@ -242,7 +242,7 @@ data "aws_ami" "amazon_linux" {
 
 resource "aws_instance" "web" {
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
 
   tags = {
     Name = "Workflow-Demo"
@@ -250,7 +250,7 @@ resource "aws_instance" "web" {
 }
 ```
 
-> **Free Tier Note:** t2.micro is Free Tier eligible in most regions for 12 months.
+> **Free Tier Note:** t3.micro is Free Tier eligible in most regions for 12 months.
 
 Now run the workflow:
 
@@ -278,7 +278,7 @@ terraform destroy
 # Type yes
 ```
 
-Notice how Terraform uses the AMI data source to find the latest Amazon Linux 2 AMI automatically - no hardcoded AMI ID needed!
+Notice how Terraform uses the AMI data source to find the latest Amazon Linux 2023 AMI automatically - no hardcoded AMI ID needed!
 
 ## Best Practices
 
