@@ -8,6 +8,9 @@ crash.*.log
 *.tfplan
 tfplan
 
+# Local backend configuration: account-specific bucket names
+backend.hcl
+
 # Local variable files that may contain secrets
 terraform.tfvars
 terraform.tfvars.json

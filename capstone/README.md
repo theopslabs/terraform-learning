@@ -93,11 +93,13 @@ You can deploy everything at once:
 terraform apply
 ```
 
-For learning, deploy one layer at a time by uncommenting modules in `main.tf`:
+For learning, deploy one layer at a time with the `enable_compute` and `enable_data` flags in `terraform.tfvars`. Each flag is a `count` on a module, so turning one off removes that layer and nothing else:
 
-1. Network only — inspect the VPC, subnets, and routes.
-2. Network + compute — open the ALB URL.
-3. All three — verify the application tier can reach RDS on port 3306 (the default stack does not include an application that connects to the database; use the connectivity check in `docs/runbook.md`).
+1. **Network only** (`enable_compute = false`, `enable_data = false`) — inspect the VPC, subnets, and routes.
+2. **Network and compute** (`enable_compute = true`) — open the ALB URL.
+3. **All three** (`enable_data = true`) — verify the application tier can reach RDS on port 3306. The stack does not include an application that connects to the database; use the connectivity check in [docs/runbook.md](docs/runbook.md).
+
+Flipping a flag is a reviewable diff, which is why the stack uses flags rather than commented-out module blocks.
 
 RDS provisioning takes 5–10 minutes. The ALB may return 503 until the instances pass health checks.
 
