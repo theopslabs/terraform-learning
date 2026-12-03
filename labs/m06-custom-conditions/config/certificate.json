@@ -1,0 +1,4 @@
+{
+  "common_name": "*.internal",
+  "expires_at": "2035-01-01T00:00:00Z"
+}
