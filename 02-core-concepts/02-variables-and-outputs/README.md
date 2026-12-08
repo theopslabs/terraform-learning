@@ -11,6 +11,7 @@
 - [Variable Validation](#variable-validation)
 - [Passing Variables](#passing-variables)
 - [tfvars Files](#tfvars-files)
+- [Local Values](#local-values)
 - [Outputs](#outputs)
 - [Sensitive Values](#sensitive-values)
 - [Hands-On: Variables and Outputs](#hands-on-variables-and-outputs)
@@ -33,17 +34,20 @@ Hardcoding values in your Terraform configurations makes them inflexible and har
 Input variables are declared using the `variable` block.
 
 ### Syntax
+
 ```hcl
 variable "variable_name" {
   type        = string
   description = "Description of the variable"
-  default     = "default_value"  # Optional
-  sensitive   = false           # Optional
-  validation { ... }            # Optional
+  default     = "default_value" # Optional
+  sensitive   = false            # Optional
+  nullable    = true             # Optional (default: true)
+  validation { ... }             # Optional
 }
 ```
 
 ### Accessing Variables
+
 Use `var.variable_name` to reference variables in your configuration.
 
 ```hcl
@@ -104,6 +108,32 @@ variable "server_config" {
 }
 ```
 
+### Optional Object Attributes and `nullable`
+
+For object inputs, `optional()` lets callers omit attributes and fall back to a default (Terraform 1.3+):
+
+```hcl
+variable "server_config" {
+  type = object({
+    instance_type = string
+    count         = optional(number, 1)
+    monitoring    = optional(bool, false)
+  })
+}
+```
+
+`nullable = false` prevents an explicit `null` from bypassing a default or passing an unexpected null into a module:
+
+```hcl
+variable "instance_type" {
+  type     = string
+  default  = "t3.micro"
+  nullable = false
+}
+```
+
+Use `any` only when you truly cannot constrain the type. A specific type catches bad input at plan time.
+
 ## Variable Defaults and Required Variables
 
 - **With default**: Variable is optional, uses default if not provided
@@ -119,7 +149,7 @@ variable "environment" {
 variable "region" {
   type        = string
   description = "AWS region"
-  default     = "us-east-1"  # Optional
+  default     = "us-east-1" # Optional
 }
 ```
 
@@ -132,7 +162,7 @@ variable "instance_type" {
   type        = string
   description = "EC2 instance type"
   default     = "t3.micro"
-  
+
   validation {
     condition     = contains(["t3.micro", "t3.small", "t4g.micro"], var.instance_type)
     error_message = "Instance type must be t3.micro, t3.small, or t4g.micro (Free Tier compatible)."
@@ -142,10 +172,48 @@ variable "instance_type" {
 variable "environment" {
   type        = string
   description = "Environment name"
-  
+
   validation {
     condition     = contains(["dev", "staging", "prod"], var.environment)
     error_message = "Environment must be dev, staging, or prod."
+  }
+}
+```
+
+A variable can have multiple `validation` blocks. Terraform evaluates them and reports failures with your message:
+
+```hcl
+variable "bucket_prefix" {
+  type        = string
+  description = "Prefix for the S3 bucket name"
+
+  validation {
+    condition     = length(var.bucket_prefix) >= 3 && length(var.bucket_prefix) <= 20
+    error_message = "bucket_prefix must be between 3 and 20 characters."
+  }
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]+$", var.bucket_prefix))
+    error_message = "bucket_prefix may contain only lowercase letters, numbers, and hyphens."
+  }
+}
+```
+
+Validation conditions can also reference other variables (Terraform 1.9+), which is useful for cross-variable rules:
+
+```hcl
+variable "instance_type" {
+  type        = string
+  description = "EC2 instance type"
+}
+
+variable "environment" {
+  type        = string
+  description = "Environment name"
+
+  validation {
+    condition     = !(var.environment == "prod" && var.instance_type == "t3.micro")
+    error_message = "Production must not use t3.micro. Choose a larger instance type."
   }
 }
 ```
@@ -167,11 +235,14 @@ There are multiple ways to pass variables to Terraform:
 
 For example, `terraform apply -var="instance_type=t3.large" -var-file="dev.tfvars"` uses the value from `dev.tfvars` if that file sets `instance_type`, because it comes later on the command line.
 
+For secrets, prefer environment variables (`TF_VAR_db_password`) or a secrets manager over committing values to a tfvars file.
+
 ## tfvars Files
 
 `.tfvars` files are used to set variable values outside of configuration files.
 
 ### terraform.tfvars
+
 ```hcl
 environment   = "dev"
 instance_type = "t3.micro"
@@ -183,12 +254,14 @@ tags = {
 ```
 
 ### dev.tfvars
+
 ```hcl
 environment   = "dev"
 instance_type = "t3.micro"
 ```
 
 ### prod.tfvars
+
 ```hcl
 environment   = "prod"
 instance_type = "t3.large"
@@ -196,13 +269,49 @@ instance_type = "t3.large"
 
 Use with: `terraform apply -var-file="prod.tfvars"`
 
-> **Important:** Add `*.tfvars` to `.gitignore` if they contain sensitive data!
+A common pattern is to commit a `terraform.tfvars.example` file with placeholder values and keep real `*.tfvars` files out of Git. See the [`.gitignore` patterns](../../.gitignore).
+
+> **Important:** Add `*.tfvars` to `.gitignore` if they contain sensitive data. Never commit real passwords, tokens, or account-specific secrets.
+
+## Local Values
+
+**Locals** name derived values so you compute them once and reuse them. They sit between inputs and resources: variables come in, locals transform them, resources and outputs use the result.
+
+```hcl
+variable "project_name" {
+  type    = string
+  default = "terraform-lab"
+}
+
+variable "environment" {
+  type = string
+}
+
+locals {
+  name_prefix = "${var.project_name}-${var.environment}"
+
+  common_tags = {
+    Project     = var.project_name
+    Environment = var.environment
+    ManagedBy   = "Terraform"
+  }
+}
+
+resource "aws_s3_bucket" "example" {
+  bucket = "${local.name_prefix}-logs"
+
+  tags = local.common_tags
+}
+```
+
+Use `local.<NAME>` (singular) to reference a value. Locals can reference variables, other locals, and resource attributes. Prefer variables for values callers should set, and locals for names, tags, and expressions you would otherwise repeat.
 
 ## Outputs
 
-**Outputs** allow you to display useful information after `terraform apply`. They're also used to pass values between modules.
+**Outputs** allow you to display useful information after `terraform apply`. They're also used to pass values between modules and to expose values for scripts or other configurations.
 
 ### Syntax
+
 ```hcl
 output "output_name" {
   value       = <expression>
@@ -226,6 +335,7 @@ output "bucket_name" {
 ```
 
 ### Viewing Outputs
+
 ```bash
 # Show all outputs
 terraform output
@@ -233,9 +343,14 @@ terraform output
 # Show specific output
 terraform output instance_public_ip
 
+# Output a raw string (useful in shell scripts)
+terraform output -raw instance_public_ip
+
 # Output in JSON format
 terraform output -json
 ```
+
+Use `-raw` when you need a plain value in a script. Sensitive outputs are hidden in normal CLI output but are still present in state and in `terraform output -json`.
 
 ## Sensitive Values
 
@@ -256,6 +371,8 @@ output "db_connection_string" {
 ```
 
 When marked sensitive, Terraform will show `<sensitive>` in the output instead of the actual value.
+
+`sensitive = true` is redaction, not protection. The value is still stored in the state file and in saved plan files. For real secrets, prefer a secrets manager and avoid writing the secret into state when the provider supports it. See [Secrets Management](../../05-advanced/04-secrets-management/README.md) and [Ephemeral Values & Write-only Arguments](../../06-advanced-language-ops/05-ephemeral-values/README.md).
 
 ## Hands-On: Variables and Outputs
 
@@ -280,7 +397,7 @@ variable "aws_region" {
 variable "environment" {
   type        = string
   description = "Environment name"
-  
+
   validation {
     condition     = contains(["dev", "staging", "prod"], var.environment)
     error_message = "Environment must be dev, staging, or prod."
@@ -291,7 +408,7 @@ variable "instance_type" {
   type        = string
   description = "EC2 instance type"
   default     = "t3.micro"
-  
+
   validation {
     condition     = contains(["t3.micro", "t3.small", "t4g.micro"], var.instance_type)
     error_message = "Instance type must be Free Tier compatible."
@@ -307,7 +424,7 @@ variable "instance_name" {
 variable "allowed_cidr" {
   type        = string
   description = "CIDR block allowed to access SSH"
-  default     = "0.0.0.0/0"  # WARNING: Only for learning!
+  default     = "0.0.0.0/0" # WARNING: Only for learning!
 }
 ```
 
@@ -345,28 +462,28 @@ data "aws_ami" "amazon_linux" {
 resource "aws_security_group" "web_sg" {
   name        = "${var.environment}-web-sg"
   description = "Allow SSH and HTTP"
-  
+
   ingress {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
     cidr_blocks = [var.allowed_cidr]
   }
-  
+
   ingress {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
-  
+
   egress {
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
-  
+
   tags = {
     Name        = "${var.environment}-web-sg"
     Environment = var.environment
@@ -377,7 +494,7 @@ resource "aws_instance" "web" {
   ami                    = data.aws_ami.amazon_linux.id
   instance_type          = var.instance_type
   vpc_security_group_ids = [aws_security_group.web_sg.id]
-  
+
   tags = {
     Name        = var.instance_name
     Environment = var.environment
@@ -412,10 +529,10 @@ output "security_group_id" {
 ### Step 5: Create terraform.tfvars
 
 ```hcl
-environment    = "dev"
-instance_type  = "t3.micro"
-instance_name  = "MyLearningInstance"
-aws_region     = "us-east-1"
+environment   = "dev"
+instance_type = "t3.micro"
+instance_name = "MyLearningInstance"
+aws_region    = "us-east-1"
 # allowed_cidr = "YOUR_IP/32"  # More secure - uncomment and replace
 ```
 
@@ -447,7 +564,7 @@ terraform destroy
 rm -rf .terraform terraform.tfstate* .terraform.lock.hcl
 ```
 
-> **⚠️ Cost Warning:** EC2 t3.micro is Free Tier eligible. Security groups are free. Always destroy!
+> **Cost Warning:** EC2 t3.micro is Free Tier eligible. Security groups are free. Always destroy.
 
 ## Best Practices
 
@@ -455,20 +572,22 @@ rm -rf .terraform terraform.tfstate* .terraform.lock.hcl
 - **Use types** - Prevent errors by specifying types
 - **Validate inputs** - Catch errors before applying
 - **Use tfvars for environment-specific values** - Don't hardcode in main.tf
-- **Mark sensitive values** - Protect secrets and passwords
-- **Don't commit tfvars with secrets** - Use environment variables instead
+- **Mark sensitive values** - Protect secrets in CLI output, but remember state still stores them
+- **Don't commit tfvars with secrets** - Use environment variables or a secrets manager
 - **Use meaningful names** - Variables should be descriptive
 - **Keep outputs minimal** - Only output what you'll need
 - **Separate files** - Put variables in `variables.tf`, outputs in `outputs.tf`
+- **Use locals for derived values** - Compute names and tags once instead of repeating expressions
 
 ## Summary
 
 - **Variables** make configurations reusable and flexible
 - **Types** ensure correct data is passed
-- **Validation** enforces rules on variable values
+- **Validation** enforces rules on variable values, including cross-variable rules
 - **tfvars files** store environment-specific values
-- **Outputs** display useful information after deployment
-- **Sensitive** flag protects secret values from being displayed
+- **Locals** compute and name derived values for reuse
+- **Outputs** display useful information after deployment and can feed scripts or other modules
+- **Sensitive** hides values in CLI output, but not from state or plan files
 - **Variable precedence** determines which value is used
 
 ## Next Steps
