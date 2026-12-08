@@ -374,8 +374,7 @@ Plan the target layout first (for example network, data, app). For each resource
 
 ## Next Steps
 
-You have completed the core and advanced course. Put this module to work:
+The language and operating discipline are in place. Continue to [Module 7: Professional AWS](../07-aws-professional/README.md), where the same loop runs across multiple accounts with deliberate IAM, serverless and container workloads, private origins, observability, and cost control.
 
-- Revisit the [Capstone](../capstone/README.md) and add drift detection, write-only secrets, and a zero-destroy refactor
 - Complete the [Module 6 Exercises](./exercises.md)
-- Further modules on professional AWS patterns (multi-account, IAM, serverless, containers) and team-scale Terraform (HCP Terraform, Stacks, policy as code, Terragrunt, OpenTofu) are planned
+- Revisit the [Capstone](../capstone/README.md) and add drift detection, write-only secrets, and a zero-destroy refactor

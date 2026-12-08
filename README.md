@@ -34,18 +34,19 @@ Before starting this course, you should have:
 
 ## 🗂️ Course Structure
 
-This course is divided into 6 modules, progressing from beginner to advanced level:
+This course is divided into 7 modules, progressing from beginner to advanced level:
 
 | Module | Title | Focus | Lessons |
 |--------|-------|-------|---------|
 | [01](./01-foundations/) | **Foundations** | IaC basics, Terraform intro, setup, first steps | 5 |
 | [02](./02-core-concepts/) | **Core Concepts** | State, variables, data sources, providers, meta-arguments | 5 |
-| [03](./03-intermediate/) | **Intermediate Concepts** | Modules, workspaces, functions, CLI deep dive, remote backends | 5 |
+| [03](./03-intermediate/) | **Intermediate Concepts** | Modules, workspaces, functions, CLI deep dive, remote backends, flat root to modular architecture | 6 |
 | [04](./04-aws-deep-dive/) | **AWS-Specific Deep Dive** | VPC, EC2, S3, RDS, Load Balancing & Auto Scaling | 5 |
 | [05](./05-advanced/) | **Advanced & Professional** | Best practices, testing, CI/CD, secrets, multi-env architecture | 5 |
 | [06](./06-advanced-language-ops/) | **Advanced Language & Operations** | Custom conditions, refactoring at scale, state recovery, drift, ephemeral values, module design, performance | 7 |
+| [07](./07-aws-professional/) | **Professional AWS** | Multi-account, IAM, serverless, containers, edge/DNS, observability, private networking and cost | 7 |
 
-**Total:** 32 lessons with hands-on examples
+**Total:** 40 lessons with hands-on examples
 
 > 🧪 **Hands-on labs:** The [labs directory](./labs/README.md) contains runnable configurations for every module, plus a full three-tier [capstone project](./capstone/README.md). Labs are free by default; paid labs are clearly marked.
 >

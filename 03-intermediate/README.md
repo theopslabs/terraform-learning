@@ -1,6 +1,6 @@
 # Module 3: Intermediate Concepts
 
-**Duration:** ~5-6 hours | **Level:** Intermediate | **Prerequisites:** Modules 1 & 2 completed
+**Duration:** ~7-8 hours | **Level:** Intermediate | **Prerequisites:** Modules 1 & 2 completed
 
 ## 1. Overview and Learning Objectives
 
@@ -28,6 +28,7 @@ By the end of this module, you will be able to:
 - Configure a remote S3 backend with state locking (`use_lockfile`, the current recommendation)
 - Understand backend configuration and partial configuration
 - Migrate local state to a remote backend with `terraform init -migrate-state`
+- Refactor a flat root into a modular architecture and migrate state without destroying resources
 
 ## 2. Core Concepts and Architecture
 
@@ -36,6 +37,8 @@ By the end of this module, you will be able to:
 **Module sources and versioning.** A module's `source` can be a local path, the Terraform Registry, a git repository, or an S3 bucket. Local paths are always read from disk; remote sources are downloaded during `terraform init` and should be pinned (`version` for registry modules, `?ref=` tags for git) so a change upstream cannot silently change your plan. See [Lesson 1: Modules](./01-modules/README.md#module-types).
 
 **Module composition.** Small, focused modules (network, compute, data) are composed in the root module by passing one module's outputs into another's inputs. This keeps the dependency graph explicit and lets each module be tested and reused on its own. See [Lesson 1: Module Composition](./01-modules/README.md#module-composition).
+
+**Flat roots versus modular architecture.** A flat root keeps every resource at the top level in one state. It is fine for a small experiment but fails at scale through slow plans, a large blast radius, weak ownership, and copy-pasted environments. The fix is a thin root module that composes focused child modules, with separate stacks only where lifecycle or ownership requires its own state. Extracting modules changes resource addresses, so plan the refactor with `moved` blocks and migrate state deliberately. See [Lesson 6: Flat Roots, Modules, and State Migration](./06-flat-root-module-architecture/README.md).
 
 **Workspaces.** A workspace is a named state file for the same configuration and backend. `terraform.workspace` lets the configuration vary by workspace, for example instance size per environment. Workspaces isolate *state*, not *code, credentials, or backend*, which is why many teams prefer separate directories for production. See [Lesson 2: Workspaces](./02-workspaces/README.md).
 
@@ -230,6 +233,7 @@ flowchart LR
 | 3 | [Functions and Expressions](./03-functions-and-expressions/README.md) | Built-in functions, string/numeric/collection functions, conditionals, for expressions, splat operator | 90 min |
 | 4 | [Terraform CLI Deep Dive](./04-terraform-cli-deep-dive/README.md) | terraform import, replace/taint, validate/fmt, graph, console, state advanced commands | 60 min |
 | 5 | [Remote State & Backends](./05-remote-state-and-backends/README.md) | Backend types, S3 backend, native state locking, partial backend config, state migration | 90 min |
+| 6 | [Flat Roots, Modules & State Migration](./06-flat-root-module-architecture/README.md) | Flat root symptoms, module boundaries, zero-destroy extraction, backend and cross-state migration | 90 min |
 
 ### Labs
 
@@ -293,7 +297,7 @@ Work through the [Module 3 Exercises](./exercises.md) first. They cover modules,
 
 Then try these scenario challenges:
 
-1. **Refactor into modules without destroying anything.** Take a flat configuration with a VPC and two subnets, move the resources into `modules/network`, and use `moved` blocks so `terraform plan` shows zero changes.
+1. **Refactor into modules without destroying anything.** Take a flat configuration with a VPC and two subnets, move the resources into `modules/network`, and use `moved` blocks so `terraform plan` shows zero changes. See [Lesson 6](./06-flat-root-module-architecture/README.md) for the full sequence.
 2. **Version a shared module.** Push a module to a git repository, tag `v1.0.0`, consume it with `?ref=v1.0.0`, then make a breaking change in `v2.0.0` and observe that the consumer is unaffected until you change the ref.
 3. **Prove locking works.** With the remote backend lab running, start `terraform apply` in one terminal and leave it at the approval prompt. Run `terraform plan` in a second terminal and record the lock error and lock ID.
 4. **Migrate and roll back.** Apply a small configuration with local state, migrate it to S3 with `terraform init -migrate-state`, confirm a no-change plan, then use S3 object versioning to identify the previous state version.

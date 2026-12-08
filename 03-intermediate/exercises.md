@@ -71,6 +71,24 @@ Set up remote state (if possible in your AWS account):
 
 **Note:** If you're concerned about costs, do this exercise quickly and destroy immediately. All resources are Free Tier eligible.
 
+## Exercise 7: Flat Root to Module Architecture
+
+Refactor a flat configuration into modules and migrate its state:
+
+**Requirements:**
+
+- Start with a flat configuration that creates a VPC and two subnets in one state
+- Record the addresses with `terraform state list` before changing anything
+- Create `modules/network/` with variables, outputs, and the network resources
+- Replace the flat resources with a `module "network"` call
+- Add `moved` blocks for every old address
+- Prove the plan shows moves and **0 to destroy**, then apply
+- Confirm a second plan reports no changes
+- Migrate the state to your S3 backend with `terraform init -migrate-state`
+- Document the old addresses, the new addresses, and the state serial before and after
+
+**Bonus:** Split the network and application resources into two stacks using `import` and `removed` blocks, with applies frozen during the move.
+
 ## Challenge (Optional)
 Build a complete, modular infrastructure:
 

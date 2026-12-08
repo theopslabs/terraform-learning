@@ -37,6 +37,9 @@ These labs turn the lessons into runnable configurations. Each lab is a complete
 | [m06-custom-conditions](./m06-custom-conditions/) | 6 | Validation, preconditions, postconditions, `check` blocks | $0 |
 | [m06-refactor-at-scale](./m06-refactor-at-scale/) | 6 | `count` → `for_each`, moving into modules, `removed` blocks | $0 |
 | [m06-state-recovery](./m06-state-recovery/) | 6 | State backup, `state rm` recovery, drift detection | $0 |
+| [m07-multi-account](./m07-multi-account/) | 7 | Cross-account deploy role, permission boundary, account precondition | $0 |
+| [m07-serverless-api](./m07-serverless-api/) | 7 | HTTP API, Lambda packaging, DynamoDB, managed logs | ≈ $0 (Free Tier) |
+| [m07-static-site-cdn](./m07-static-site-cdn/) | 7 | Private S3 origin behind CloudFront with OAC | ≈ $0 |
 
 The [capstone](../capstone/) combines the paid building blocks into a full three-tier stack (~$3–5/day). Do not start it until you have completed the free labs.
 

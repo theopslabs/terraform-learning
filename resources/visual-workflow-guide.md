@@ -19,6 +19,8 @@ A diagram-first companion to the **Terraform Deep Dive Course**. Read this once 
 - [Module 3: Intermediate](#module-3-intermediate)
 - [Module 4: AWS Deep Dive](#module-4-aws-deep-dive)
 - [Module 5: Advanced](#module-5-advanced)
+- [Module 6: Advanced Language & Operations](#module-6-advanced-language--operations)
+- [Module 7: Professional AWS](#module-7-professional-aws)
 - [The Whole Course on One Page](#the-whole-course-on-one-page)
 - [How to Study With This Diagram](#how-to-study-with-this-diagram)
 - [Quick Reference](#quick-reference)
@@ -139,6 +141,8 @@ The commands never change. What changes is **how much Terraform knows and how la
 | **3. Intermediate** | Modules, workspaces, functions, CLI, remote backends | The graph becomes reusable; state becomes shared |
 | **4. AWS Deep Dive** | VPC, EC2, S3, RDS, ALB, Auto Scaling | The graph becomes a real AWS architecture |
 | **5. Advanced** | Testing, CI/CD, secrets, multi-environment design | The loop becomes an automated, governed pipeline |
+| **6. Advanced Language & Operations** | Conditions, refactors, state recovery, drift, ephemeral values, module design, performance | The loop becomes safe to change and cheap to run at scale |
+| **7. Professional AWS** | Multi-account, IAM, serverless, containers, edge, observability, private networking | The loop runs across account and cost boundaries |
 
 ```text
 Module 1   Write → Init → Plan → Apply → Destroy       one resource
@@ -146,6 +150,8 @@ Module 2   + state + variables + data sources          accurate loop
 Module 3   + modules + remote state + graph            scalable loop
 Module 4   + VPC + EC2 + S3 + RDS + ALB/ASG            real architecture
 Module 5   + tests + CI/CD + secrets + environments    professional loop
+Module 6   + conditions + refactors + drift + modules  durable loop
+Module 7   + accounts + IAM + serverless + edge + cost production loop
 ```
 
 ---
@@ -214,6 +220,7 @@ data sources ──► actual cloud
 | [Functions and Expressions](../03-intermediate/03-functions-and-expressions/README.md) | Compute values before and during plan |
 | [CLI Deep Dive](../03-intermediate/04-terraform-cli-deep-dive/README.md) | Inspect the graph, import resources, repair state |
 | [Remote State and Backends](../03-intermediate/05-remote-state-and-backends/README.md) | Move the state box from your laptop to S3 with native locking |
+| [Flat Roots, Modules, and State Migration](../03-intermediate/06-flat-root-module-architecture/README.md) | Reshape a flat graph into modules and migrate state without destroys |
 
 ```text
                  ┌────────────────────────────┐
@@ -298,6 +305,70 @@ Destroy / next environment
 
 ---
 
+## Module 6: Advanced Language & Operations
+
+**Keep the loop safe to change.** **Workflow focus:** Plan, Apply, and the state box.
+
+Module 5 makes the loop a team process. Module 6 makes it survive years of change without losing state, silently drifting, or breaking every consumer of a module.
+
+| Concept | Role in the diagram |
+|---|---|
+| [Custom Conditions](../06-advanced-language-ops/01-custom-conditions/README.md) | Guard rails that stop Plan or Apply when an assumption is false |
+| [Refactoring at Scale](../06-advanced-language-ops/02-refactoring-at-scale/README.md) | `moved`, `removed`, and `import` change the graph without replacing infrastructure |
+| [State Surgery & Recovery](../06-advanced-language-ops/03-state-surgery-and-recovery/README.md) | Repairs the recorded-state box when it is lost or wrong |
+| [Drift Detection](../06-advanced-language-ops/04-drift-detection/README.md) | Compares recorded state with actual cloud on a schedule |
+| [Ephemeral Values](../06-advanced-language-ops/05-ephemeral-values/README.md) | Keeps secrets out of state and saved plan files |
+| [Module Design](../06-advanced-language-ops/06-module-design/README.md) | Turns part of the graph into a stable, versioned API |
+| [Performance & Large Codebases](../06-advanced-language-ops/07-performance-and-scale/README.md) | Splits the graph and state so plans stay fast and failures stay contained |
+
+```text
+desired code ──► plan ──► apply ──► state
+      │             ▲          │        │
+      │             │          ▼        │
+      └── moved ────┘      real cloud   │
+                        │              │
+        drift job ──────┴──────────────┘
+```
+
+**What changes in the diagram:** the state box becomes something you back up, repair, and verify against reality. Refactors are reviewed in code, and secrets stop entering state in the first place.
+
+**Key habit:** before any change that touches state, take a backup and require the plan to show `0 to destroy`.
+
+---
+
+## Module 7: Professional AWS
+
+**Run the loop across real boundaries.** **Workflow focus:** account, permission, and cost edges.
+
+Modules 1-6 run one loop well. Module 7 runs many loops in a professional AWS estate: separate accounts, deliberate IAM, managed serverless and container workloads, a private edge, and monitoring that does not quietly accumulate cost.
+
+| Concept | Role in the diagram |
+|---|---|
+| [Multi-Account AWS](../07-aws-professional/01-multi-account/README.md) | One provider configuration and one state per account, with an account-ID precondition |
+| [IAM Deep Dive](../07-aws-professional/02-iam-deep-dive/README.md) | Decides whether each plan's API calls are allowed, and why an SCP can veto them |
+| [Serverless with Terraform](../07-aws-professional/03-serverless/README.md) | Packages code, manages logs, and wires events into the graph |
+| [Containers on AWS](../07-aws-professional/04-containers/README.md) | ECS and EKS services with separate platform and application stacks |
+| [Edge, DNS and Certificates](../07-aws-professional/05-edge-and-dns/README.md) | Route 53, ACM, and CloudFront in front of private origins |
+| [Observability as Code](../07-aws-professional/06-observability/README.md) | Logs, alarms, and dashboards created and deleted with the resources |
+| [Private Networking and Cost Control](../07-aws-professional/07-private-networking/README.md) | Endpoints and route choices that keep private traffic off the NAT bill |
+
+```text
+shared services account ──► state bucket + KMS + logs
+             │
+             ├──► dev account  ──► provider alias ──► plan/apply ──► resources
+             └──► prod account ──► provider alias ──► plan/apply ──► resources
+                                      │
+                          precondition on account ID
+                                      │
+                    observability + endpoint cost checks
+```
+
+**What changes in the diagram:** the provider box now has an account and a role behind it, the graph spans services with different cost models, and the plan is reviewed for permissions and spend as well as correctness.
+
+**Key habit:** assume nothing about the account. Resolve it with `aws_caller_identity` and refuse to plan when it does not match the expected environment.
+
+---
+
 ## The Whole Course on One Page
 
 ```text
@@ -329,6 +400,18 @@ Destroy / next environment
 │ Module 5  ADVANCED                                                   │
 │ Tests + CI/CD + secrets + multi-environment architecture             │
 │ Goal: automate and govern the loop in production.                    │
+└───────────────────────────────┬──────────────────────────────────────┘
+                                ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│ Module 6  ADVANCED LANGUAGE & OPERATIONS                             │
+│ Conditions + refactors + state recovery + drift + modules           │
+│ Goal: keep the loop safe to change and fast at scale.                │
+└───────────────────────────────┬──────────────────────────────────────┘
+                                ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│ Module 7  PROFESSIONAL AWS                                           │
+│ Accounts + IAM + serverless + containers + edge + observability      │
+│ Goal: run the loop across account, permission, and cost boundaries.  │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 

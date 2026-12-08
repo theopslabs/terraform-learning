@@ -13,7 +13,6 @@
 - [Backend Best Practices](#backend-best-practices)
 - [Hands-On: Setting Up Remote State](#hands-on-setting-up-remote-state)
 - [Summary](#summary)
-- [Module 3 Wrap-up](#module-3-wrap-up)
 - [Next Steps](#next-steps)
 
 ## What is a Backend?
@@ -323,16 +322,6 @@ rm -rf .terraform terraform.tfstate* .terraform.lock.hcl
 - **Partial configuration** allows flexible backend setup
 - **Always migrate state carefully** when changing backends
 
-## Module 3 Wrap-up
-
-Congratulations! You've completed Module 3: Intermediate Concepts. You now know:
-
-✅ Modules - creating reusable, composable infrastructure  
-✅ Workspaces - managing multiple environments with same code  
-✅ Functions and expressions - writing dynamic, flexible configurations  
-✅ Terraform CLI deep dive - import, replace, graph, console, and more  
-✅ Remote state and backends - collaborative, secure state management  
-
 ## Next Steps
 
-Time for the AWS-specific deep dive! Move on to [Module 4: AWS-Specific Deep Dive](../../04-aws-deep-dive/README.md) where you'll build real-world AWS infrastructure including VPCs, EC2, S3, RDS, Load Balancers, and Auto Scaling Groups!
+You now have reusable modules and a shared remote backend. Put them together: refactor a flat root into a modular architecture and migrate its state without destroying anything. Continue to [Lesson 6: Flat Roots, Modules, and State Migration](../06-flat-root-module-architecture/README.md).

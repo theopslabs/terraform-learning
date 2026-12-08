@@ -1,6 +1,6 @@
 # Module 1: Foundations
 
-**Duration:** ~4-6 hours | **Level:** Beginner | **Prerequisites:** None
+**Duration:** ~5-7 hours | **Level:** Beginner | **Prerequisites:** None
 
 ## 1. Overview and Learning Objectives
 
@@ -23,9 +23,10 @@ By the end of this module, you will be able to:
 - Compare Terraform with CloudFormation, AWS CDK, Pulumi, and Ansible
 - Set up Terraform and AWS CLI on your local machine
 - Configure AWS credentials securely
-- Write basic Terraform configurations using HCL
+- Write basic Terraform configurations using HCL blocks, arguments, expressions, and references
 - Understand and use the core Terraform workflow (init, plan, apply, destroy)
-- Explain what the state file and the dependency lock file are for
+- Read plan output, save a plan, and explain plan exit codes
+- Explain what the state file and the dependency lock file are for, and which generated files belong in Git
 
 ## 2. Core Concepts and Architecture
 
@@ -198,8 +199,8 @@ Many teams combine tools: Terraform provisions the network and instances, and An
 | 1 | [Introduction to Infrastructure as Code](./01-intro-to-iac/README.md) | IaC concepts, declarative vs imperative, benefits and challenges | 45 min |
 | 2 | [Introduction to Terraform](./02-intro-to-terraform/README.md) | What is Terraform, HashiCorp ecosystem, Terraform vs other IaC tools | 45 min |
 | 3 | [Setting Up Your Environment](./03-setting-up-your-environment/README.md) | Install Terraform, AWS CLI, configure credentials, verify setup | 60 min |
-| 4 | [Terraform Basics](./04-terraform-basics/README.md) | HCL syntax, providers, resources, data sources, your first resource | 90 min |
-| 5 | [Core Workflow](./05-core-workflow/README.md) | terraform init, plan, apply, destroy, understanding the workflow | 60 min |
+| 4 | [Terraform Basics](./04-terraform-basics/README.md) | HCL syntax, values and references, providers, resource arguments and attributes, data sources, your first resource | 120 min |
+| 5 | [Core Workflow](./05-core-workflow/README.md) | terraform init, plan, apply, destroy, generated files, plan exit codes, saved plans | 90 min |
 
 ### Labs
 
